@@ -1,0 +1,285 @@
+{
+  "target": "carbon_monoxide",
+  "label": "CO",
+  "unit": "mg/m³",
+  "regime_check": {
+    "description": "Model fitted on 2011-2013; mean (measured - predicted) on each quarter of 2014, mg/m³",
+    "mean_residual_by_quarter_2014": [
+      -0.73,
+      -0.16,
+      -0.58,
+      -0.44
+    ],
+    "threshold": 1.15,
+    "rule": "step change if all quarters share a sign and exceed 0.5 x the 2011-2013 standard deviation",
+    "step_change_detected": false,
+    "yearly_mean": {
+      "2011": 1.57,
+      "2012": 2.36,
+      "2013": 2.72,
+      "2014": 2.08,
+      "2015": 3.13
+    },
+    "training_years_implied": [
+      2011,
+      2012,
+      2013,
+      2014
+    ]
+  },
+  "leakage_checks": {
+    "features": [
+      "ambient_temperature",
+      "ambient_pressure",
+      "ambient_humidity",
+      "air_filter_pressure_drop",
+      "gas_turbine_exhaust_pressure",
+      "turbine_inlet_temperature",
+      "turbine_after_temperature",
+      "turbine_energy_yield",
+      "compressor_discharge_pressure"
+    ],
+    "excluded": {
+      "nitrogen_oxides": "simultaneous exhaust measurement, not an operating input",
+      "year": "cannot generalise to unseen years"
+    },
+    "train_years": [
+      2011,
+      2012,
+      2013,
+      2014
+    ],
+    "test_year": 2015,
+    "train_rows": 29342,
+    "test_rows": 7384,
+    "identical_feature_rows_in_both_sets": 0
+  },
+  "cross_validation": {
+    "method": "TimeSeriesSplit, 5 folds, 24-hour gap, within training years",
+    "selection_rule": "lowest mean CV MAE among the three algorithms",
+    "note": "Validation blocks are short, so fold R² can be unstable or negative; MAE is the more reliable comparison.",
+    "selected_model": "Gradient boosting",
+    "results": [
+      {
+        "model": "Baseline (training mean)",
+        "cv_mae": 1.299,
+        "cv_mae_std": 0.269,
+        "cv_rmse": 2.382,
+        "cv_r2": -0.078,
+        "cv_r2_std": 0.066,
+        "cv_train_r2": 0.0
+      },
+      {
+        "model": "Linear regression",
+        "cv_mae": 0.974,
+        "cv_mae_std": 0.203,
+        "cv_rmse": 1.715,
+        "cv_r2": 0.433,
+        "cv_r2_std": 0.109,
+        "cv_train_r2": 0.542
+      },
+      {
+        "model": "Random forest",
+        "cv_mae": 0.812,
+        "cv_mae_std": 0.143,
+        "cv_rmse": 1.488,
+        "cv_r2": 0.571,
+        "cv_r2_std": 0.108,
+        "cv_train_r2": 0.854
+      },
+      {
+        "model": "Gradient boosting",
+        "cv_mae": 0.79,
+        "cv_mae_std": 0.168,
+        "cv_rmse": 1.474,
+        "cv_r2": 0.577,
+        "cv_r2_std": 0.133,
+        "cv_train_r2": 0.839
+      }
+    ]
+  },
+  "test": {
+    "year": 2015,
+    "results": [
+      {
+        "model": "Baseline (training mean)",
+        "test_mae": 1.392,
+        "test_rmse": 2.428,
+        "test_r2": -0.18,
+        "test_bias": -0.948,
+        "train_r2": 0.0
+      },
+      {
+        "model": "Linear regression",
+        "test_mae": 1.309,
+        "test_rmse": 1.838,
+        "test_r2": 0.324,
+        "test_bias": -1.132,
+        "train_r2": 0.561
+      },
+      {
+        "model": "Random forest",
+        "test_mae": 1.007,
+        "test_rmse": 1.604,
+        "test_r2": 0.485,
+        "test_bias": -0.85,
+        "train_r2": 0.883
+      },
+      {
+        "model": "Gradient boosting",
+        "test_mae": 1.022,
+        "test_rmse": 1.593,
+        "test_r2": 0.492,
+        "test_bias": -0.891,
+        "train_r2": 0.831
+      }
+    ]
+  },
+  "selected_model_test_detail": {
+    "median_abs_error": 0.813,
+    "p90_abs_error": 1.957,
+    "accuracy_band": 2,
+    "share_within_band": 0.906,
+    "share_within_half_band": 0.597,
+    "bias_first_half": -1.025,
+    "bias_second_half": -0.757,
+    "test_mean": 3.13
+  },
+  "permutation_importance": {
+    "description": "Increase in test MAE (mg/m³) when each input is shuffled, 2015",
+    "values": {
+      "turbine_inlet_temperature": 0.797,
+      "turbine_after_temperature": 0.627,
+      "turbine_energy_yield": 0.355,
+      "air_filter_pressure_drop": 0.027,
+      "ambient_humidity": 0.015,
+      "ambient_temperature": 0.01,
+      "gas_turbine_exhaust_pressure": 0.006,
+      "ambient_pressure": -0.015,
+      "compressor_discharge_pressure": -0.045
+    }
+  },
+  "comparison_not_used_for_selection": {
+    "alternative_training_years": [
+      2014
+    ],
+    "alternative_window_tested_on_2015": [
+      {
+        "model": "Baseline (training mean)",
+        "mae": 1.413,
+        "rmse": 2.468,
+        "r2": -0.22,
+        "bias": -1.048
+      },
+      {
+        "model": "Linear regression",
+        "mae": 1.316,
+        "rmse": 1.904,
+        "r2": 0.274,
+        "bias": -1.068
+      },
+      {
+        "model": "Random forest",
+        "mae": 1.071,
+        "rmse": 1.666,
+        "r2": 0.444,
+        "bias": -0.928
+      },
+      {
+        "model": "Gradient boosting",
+        "mae": 1.101,
+        "rmse": 1.714,
+        "r2": 0.412,
+        "bias": -0.924
+      }
+    ],
+    "random_80_20_split_all_years": [
+      {
+        "model": "Baseline (training mean)",
+        "mae": 1.418,
+        "rmse": 2.271,
+        "r2": -0.0,
+        "bias": 0.019
+      },
+      {
+        "model": "Linear regression",
+        "mae": 0.841,
+        "rmse": 1.469,
+        "r2": 0.582,
+        "bias": -0.006
+      },
+      {
+        "model": "Random forest",
+        "mae": 0.485,
+        "rmse": 1.05,
+        "r2": 0.786,
+        "bias": 0.0
+      },
+      {
+        "model": "Gradient boosting",
+        "mae": 0.552,
+        "rmse": 1.116,
+        "r2": 0.758,
+        "bias": -0.014
+      }
+    ],
+    "note": "The random split mixes neighbouring hours into train and test, so its score is optimistic and is shown only to illustrate leakage."
+  },
+  "saved_model": {
+    "model_name": "Gradient boosting",
+    "train_years": [
+      2011,
+      2012,
+      2013,
+      2014
+    ],
+    "test_year": 2015,
+    "test_metrics": {
+      "mae": 1.022,
+      "rmse": 1.593,
+      "r2": 0.492,
+      "bias": -0.891
+    },
+    "trained_at": "2026-12-04T11:15:53+00:00",
+    "sklearn_version": "1.9.1",
+    "python_version": "3.14.0",
+    "input_ranges": {
+      "ambient_temperature": [
+        0.28985,
+        34.929
+      ],
+      "ambient_pressure": [
+        985.85,
+        1034.2
+      ],
+      "ambient_humidity": [
+        25.987,
+        100.2
+      ],
+      "air_filter_pressure_drop": [
+        2.0874,
+        7.6106
+      ],
+      "gas_turbine_exhaust_pressure": [
+        17.878,
+        37.402
+      ],
+      "turbine_inlet_temperature": [
+        1000.8,
+        1100.9
+      ],
+      "turbine_after_temperature": [
+        511.04,
+        550.61
+      ],
+      "turbine_energy_yield": [
+        100.03,
+        174.61
+      ],
+      "compressor_discharge_pressure": [
+        9.8518,
+        15.081
+      ]
+    }
+  }
+}

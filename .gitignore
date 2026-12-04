@@ -4,3 +4,7 @@ __pycache__/
 *.pyc
 .env
 .DS_Store
+
+# Rebuilt automatically from data/processed/gas_turbine_cleaned.csv
+data/turbineiq.db
+.pytest_cache/
